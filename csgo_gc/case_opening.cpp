@@ -111,6 +111,10 @@ uint32_t CaseOpening::RandomRarityForItems(const std::vector<const LootListItem 
     return 0;
 }
 
+    assert(false);
+    return 0;
+}
+
     // play the game of chance...
     float value = m_random.Float(0.0f, totalWeight);
     float accum = 0.0f;
