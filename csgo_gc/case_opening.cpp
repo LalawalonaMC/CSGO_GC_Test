@@ -44,7 +44,7 @@ bool CaseOpening::SelectItemFromCrate(const CSOEconItem &crate, CSOEconItem &ite
     assert(lootList->subLists.empty() != lootList->items.empty());
 
     std::vector<const LootListItem *> lootListItems;
-    lootListItems.reserve(32); // overkill
+    lootListItems.reserve(32); 
     bool containsUnusuals = GetLootListItems(*lootList, lootListItems);
     if (!lootListItems.size())
     {
@@ -52,7 +52,7 @@ bool CaseOpening::SelectItemFromCrate(const CSOEconItem &crate, CSOEconItem &ite
         return false;
     }
 
-    // must be sorted for SelectLootListItem and friends
+    // Must be sorted from lowest to highest rarity
     std::sort(lootListItems.begin(), lootListItems.end(), CompareRarity);
 
     const LootListItem *lootListItem = SelectLootListItem(lootListItems);
@@ -69,7 +69,6 @@ bool CaseOpening::SelectItemFromCrate(const CSOEconItem &crate, CSOEconItem &ite
 // get a range of loot list items with a specific rarity from a vector sorted by rarity
 static std::pair<size_t, size_t> FindRarityRange(const std::vector<const LootListItem *> &items, uint32_t rarity)
 {
-    // MUST have items and they MUST be sorted
     assert(items.size() && std::is_sorted(items.begin(), items.end(), CompareRarity));
 
     auto lower = std::lower_bound(items.begin(), items.end(), rarity, RarityLower);
@@ -92,6 +91,7 @@ const LootListItem *CaseOpening::SelectLootListItem(const std::vector<const Loot
         return nullptr;
     }
 
+    // Randomly select one of the available items inside that specific Gold tier
     size_t index = m_random.Integer(begin, end - 1);
     return items[index];
 }
@@ -111,48 +111,23 @@ uint32_t CaseOpening::RandomRarityForItems(const std::vector<const LootListItem 
     return 0;
 }
 
-    assert(false);
-    return 0;
-}
-
-    // play the game of chance...
-    float value = m_random.Float(0.0f, totalWeight);
-    float accum = 0.0f;
-
-    for (const RarityWeight &pair : weights)
-    {
-        accum += pair.weight;
-        if (value < accum)
-        {
-            return pair.rarity;
-        }
-    }
-
-    assert(false);
-    return 0;
-}
-
 bool CaseOpening::ShouldMakeStatTrak(const LootListItem &item, const LootList &lootList, bool containsUnusuals)
 {
     if (lootList.willProduceStatTrak)
     {
-        // must be stattrak
         return true;
     }
 
     if (!containsUnusuals)
     {
-        // not a chance
         return false;
     }
 
-    // unusual stattraks only valid below id 1000
-    if (item.quality == ItemSchema::QualityUnusual
-        && item.itemInfo->m_defIndex >= 1000)
+    if (item.quality == ItemSchema::QualityUnusual && item.itemInfo->m_defIndex >= 1000)
     {
         return false;
     }
 
-    // roll the dice
+    // Standard 10% roll for StatTrak
     return (m_random.Integer(1, 10) == 1);
 }
